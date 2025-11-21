@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MyLibrary.Infrastructure.Data;
 using MediatR;
+using MyLibrary.Application.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +16,7 @@ builder.Services.AddMediatR(cfg =>
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-
+builder.Services.AddScoped<IBookService, BookService>();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())

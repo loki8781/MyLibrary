@@ -39,6 +39,7 @@ namespace MyLibrary.Application.Controllers
 
             if (result.IsFailure)
             {
+ 
 
                 _logger.LogError("[AddBook] {Error}", result.Error);
                 ModelState.AddModelError("Error", result.Error);
