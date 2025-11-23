@@ -13,7 +13,4 @@
     <ProjectReference Include="..\MyLibrary.Domain\MyLibrary.Domain.csproj" />
     <ProjectReference Include="..\MyLibrary.Infrastructure\MyLibrary.Infrastructure.csproj" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Queries\" />
-  </ItemGroup>
 </Project>

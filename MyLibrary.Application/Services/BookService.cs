@@ -1,7 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MyLibrary.Application.Common;
+using MyLibrary.Application.DTOs.BookManagement;
 using MyLibrary.Domain.Entities;
 using MyLibrary.Infrastructure.Data;
+using System.Net;
 
 namespace MyLibrary.Application.Services
 {
@@ -10,8 +12,11 @@ namespace MyLibrary.Application.Services
         Task<Result<long>> AddBookAsync(Book book);
         Task<List<Book>> GetAllAsync();
         Task<Book?> GetByIdAsync(long id);
-        Task<Result> UpdateAsync(long id, Book updated);
+        Task<Result<long>> UpdateAsync(long id, Book updated);
         Task<Result> DeleteAsync(long id);
+        Task<bool> IsIsbnExistsAsync(string isbn);
+        Task<Book?> GetBookDetailAsync(long bookId);
+        Task<List<Book>> GetBookListAsync();
     }
 
     public class BookService : IBookService
@@ -25,7 +30,7 @@ namespace MyLibrary.Application.Services
 
         public async Task<Result<long>> AddBookAsync(Book book)
         {
-          
+
             _dbContext.Books.Add(book);
             await _dbContext.SaveChangesAsync();
 
@@ -42,11 +47,9 @@ namespace MyLibrary.Application.Services
             return await _dbContext.Books.FirstOrDefaultAsync(b => b.Id == id);
         }
 
-        public async Task<Result> UpdateAsync(long id, Book updated)
+        public async Task<Result<long>> UpdateAsync(long id, Book updated)
         {
             var book = await _dbContext.Books.FirstOrDefaultAsync(b => b.Id == id);
-            if (book == null)
-                return Result.Failure($"Book with Id {id} was not found.");
 
             book.Title = updated.Title;
             book.Author = updated.Author;
@@ -58,18 +61,37 @@ namespace MyLibrary.Application.Services
             book.Loans = updated.Loans;
 
             await _dbContext.SaveChangesAsync();
-            return Result.Success();
+            return Result<long>.Success(book.Id);
         }
 
         public async Task<Result> DeleteAsync(long id)
         {
             var book = await _dbContext.Books.FirstOrDefaultAsync(b => b.Id == id);
-            if (book == null)
-                return Result.Failure($"Book with Id {id} was not found.");
 
             _dbContext.Books.Remove(book);
             await _dbContext.SaveChangesAsync();
             return Result.Success();
         }
+
+        public async Task<bool> IsIsbnExistsAsync(string isbn)
+        {
+            return await _dbContext.Books
+                .AsNoTracking()
+                .AnyAsync(x => x.Isbn == isbn);
+        }
+
+        public async Task<Book?> GetBookDetailAsync(long bookId)
+        {
+            return await _dbContext.Books
+                .FirstOrDefaultAsync(x => x.Id == bookId);
+        }
+
+        public async Task<List<Book>> GetBookListAsync()
+        {
+            return await _dbContext.Books
+            .ToListAsync();
+        }
+
+       
     }
 }
